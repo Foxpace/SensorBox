@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img alt="Android 10+" src="https://img.shields.io/badge/Android-10%2B-3DDC84?logo=android&amp;logoColor=white">
+  <img alt="Android 7+" src="https://img.shields.io/badge/Android-7%2B-3DDC84?logo=android&amp;logoColor=white">
   <img alt="Wear OS" src="https://img.shields.io/badge/Wear%20OS-supported-4285F4?logo=wearos&amp;logoColor=white">
   <img alt="Jetpack Compose" src="https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4?logo=jetpackcompose&amp;logoColor=white">
 </p>
@@ -45,7 +45,7 @@ This is a revamp of the previous SensorBox app after several years. The project 
 - Shows a live sensor signal on Wear OS before recording
 - Records on the watch independently when a phone is not available
 - Starts and stops paired phone and watch recordings together
-- Syncs watch measurements to the phone without deleting the watch originals
+- Removes transferred watch files after the phone confirms the archive copy
 - Writes measurements to a folder selected through Android's system folder picker
 - Adds metadata and annotations to recording sessions
 
@@ -73,15 +73,10 @@ You need JDK 17 and Android SDK 37. A Wear OS device or emulator is only needed 
 
 No Firebase project, Maps key, secrets file, account, or external-storage permission is required.
 
-## Release it
+## Distribution
 
-The Android release workflow builds, signs, verifies, and uploads the phone and Wear OS bundles using environment-provided credentials:
+A push to `master` [publishes signed phone and Wear OS APKs and bundles](.github/workflows/release.yml) on GitHub. Fastlane sends the phone and watch bundles to internal testing as drafts and updates the shared Google Play listing.
 
-```sh
-bundle install
-./release_android.sh --validate-only
-```
-
-The default Google Play destinations are draft releases on `internal` for the phone and `wear:qa` for Wear OS. See the [Google Play submission pack](store/google_play/README.md) for the required environment variables, listing materials, and remaining submission checks.
+See the [submission pack](store/google_play/README.md) for signing secrets, local checks and [privacy policy](https://tomasrepcik.dev/sensorbox/privacy-policy) review.
 
 SensorBox is licensed under the [Apache License 2.0](LICENSE).

@@ -1,1 +1,1 @@
-Record phone and Wear OS sensor data to local CSV files
+Record phone and Wear OS sensor data to CSV files.

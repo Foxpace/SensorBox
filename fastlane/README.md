@@ -1,32 +1,5 @@
-fastlane documentation
-----
+# SensorBox Fastlane
 
-# Installation
+The [release workflow](../.github/workflows/release.yml) runs `bundle exec fastlane android internal` after staging the reviewed [Play pack](../store/google_play/README.md). It uploads the Android and Wear OS drafts and updates their shared listing once.
 
-Make sure you have the latest version of the Xcode command line tools installed:
-
-```sh
-xcode-select --install
-```
-
-For _fastlane_ installation instructions, see [Installing _fastlane_](https://docs.fastlane.tools/#installing-fastlane)
-
-# Available Actions
-
-## Android
-
-### android upload_bundle
-
-```sh
-[bundle exec] fastlane android upload_bundle
-```
-
-Upload one signed Android bundle to a Google Play track
-
-----
-
-This README.md is auto-generated and will be re-generated every time [_fastlane_](https://fastlane.tools) is run.
-
-More information about _fastlane_ can be found on [fastlane.tools](https://fastlane.tools).
-
-The documentation of _fastlane_ can be found on [docs.fastlane.tools](https://docs.fastlane.tools).
+The local `release_android.sh` script uses `android upload_bundle` for one bundle per edit, without listing changes.

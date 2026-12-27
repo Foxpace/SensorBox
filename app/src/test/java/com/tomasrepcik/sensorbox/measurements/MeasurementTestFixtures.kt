@@ -1,5 +1,6 @@
 package com.tomasrepcik.sensorbox.measurements
 
+import com.tomasrepcik.sensorbox.core.failure.AppFailureStore
 import com.tomasrepcik.sensorbox.core.failure.AppResult
 import com.tomasrepcik.sensorbox.measurements.storage.MeasurementDetails
 import com.tomasrepcik.sensorbox.measurements.storage.MeasurementFileContent
@@ -10,6 +11,8 @@ import com.tomasrepcik.sensorbox.measurements.storage.MeasurementRepository
 import com.tomasrepcik.sensorbox.measurements.storage.MeasurementSummary
 import com.tomasrepcik.sensorbox.measurements.storage.SensorSeriesSample
 import kotlinx.coroutines.CompletableDeferred
+
+internal fun measurementFailureStore() = AppFailureStore { }
 
 internal object MeasurementTestFixtures {
     val summary = MeasurementSummary("session-1", "Morning walk", 1_725_000_000_000, "2026-08-25", 1)

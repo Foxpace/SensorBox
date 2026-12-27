@@ -1,68 +1,30 @@
-# SensorBox Google Play submission pack
+# SensorBox on Google Play
 
-This directory is the reviewable source for the SensorBox Google Play listing. It covers the phone and Wear OS apps published under `com.tomasrepcik.sensorbox`.
+Review the [en-GB listing](listing-en-GB.md), [artwork and upload order](asset-notes.md), [Console draft](play-console-answers.md), [privacy policy](https://tomasrepcik.dev/sensorbox/privacy-policy) and [Google requirements](policy-references.md).
 
-The pack is not ready for submission yet. The copy and graphics match the current code, but publisher placeholders, the live Play Console questionnaires, and the final signed bundles still need review.
+## Build and check
 
-## Prepare the assets
-
-Requirements:
-
-- macOS `sips`
-- ImageMagick `magick`
-- current screenshot-test references in `app/src/screenshotTestDebug/reference` and `wear/src/screenshotTestDebug/reference`
-
-From any directory, run:
+From the repository root, use Python 3 for staging, ImageMagick 7 and resvg for artwork, and Android SDK 37 with JDK 25 for Gradle.
 
 ```sh
-/absolute/path/to/SensorBox/store/google_play/prepare.sh
+./gradlew testDebugUnitTest :app:validateDebugScreenshotTest :wear:validateDebugScreenshotTest
+store/google_play/prepare.sh
+./gradlew :app:assembleRelease :app:bundleRelease :wear:assembleRelease :wear:bundleRelease
+python3 store/google_play/audit.py
 ```
 
-The script creates `assets/`, validates every generated image, and updates the matching Fastlane image directories.
+After UI changes, run `./gradlew :app:updateDebugScreenshotTest :wear:updateDebugScreenshotTest`, review the references, then run the checks above. Commit the reviewed PNGs and listing. CI uses `python3 store/google_play/metadata.py` to validate the text and PNGs and stage only the named files under `build/google-play/metadata`.
 
-Before regenerating graphics after a UI change, run:
+## Release
 
-```sh
-./gradlew :app:validateDebugScreenshotTest :wear:validateDebugScreenshotTest
-```
+Set Actions secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD` for the registered upload key. Set `GOOGLE_PLAY_SERVICE_ACCOUNT_BASE64` to the encoded service account JSON with release and store listing access for `com.tomasrepcik.sensorbox`.
 
-## Release evidence
+The [release workflow](../../.github/workflows/release.yml) uses the commit’s UTC date and hour followed by the run number. Pushes and manual runs on `master` publish signed APKs and bundles on GitHub. Only pushes run [Fastlane](../../fastlane/Fastfile) with `bundle exec fastlane android internal`. The **main listing** changes at app level, including replacement of differing screenshots. The releases remain drafts.
 
-- Phone application ID: `com.tomasrepcik.sensorbox`
-- Phone version in source: `87`, `5.0.0-dev`
-- Wear version in source: `1000049`, `4.0.0-dev`
-- Phone minimum and target SDK: 24 and 37
-- Wear minimum and target SDK: 26 and 37
-- Release entry point: `./release_android.sh`
-- Native bundle tasks: `./gradlew :app:bundleRelease` and `./gradlew :wear:bundleRelease`
+Phone version codes start at 2,000,000 plus twice the run number. Wear OS uses the next code. Confirm the first pair exceeds prior Play codes. The phone edit uses `AAB_PATH` on `internal` and includes both screenshot sets. The next edit uses `WEAR_AAB_PATH` on `wear:qa`. If only Wear fails, check the phone draft before retrying and reuse the signed watch bundle on its own.
 
-The release script follows the Bookish environment-secret workflow. It builds the phone and Wear OS bundles with one generated release name and separate generated version codes, signs both with the upload key, and verifies both signatures. Fastlane then creates separate Google Play edits for the phone and Wear form-factor tracks. The defaults are draft releases on `internal` and `wear:qa`. Metadata, graphics, screenshots, and changelogs are skipped.
+The legacy `release_android.sh` remains available for local signing and bundle-only uploads. Its time-based defaults predate CI. Supply explicit unused version codes for Play and avoid mixing release sequences. `prepare.sh` also refreshes the existing `fastlane/metadata` mirror for local users. CI reads only the staged files.
 
-The uploads are sequential. If Google Play accepts the phone edit and rejects the Wear edit, the phone draft may already exist and should be reviewed in Play Console before retrying.
+**Before submission**, confirm the Wear track, service declarations and Data safety answers for both bundles.
 
-Required signing environment variables:
-
-- `SENSORBOX_ANDROID_KEY_ALIAS`
-- `SENSORBOX_ANDROID_KEYSTORE_BASE64`
-- `SENSORBOX_ANDROID_KEY_PASSWORD`
-- `SENSORBOX_ANDROID_KEYSTORE_PASSWORD`
-
-Uploads also require the shared `GOOGLE_PLAY_SERVICE_ACCOUNT_BASE64` value.
-
-Build signed AAB and APK files without uploading:
-
-```sh
-./release_android.sh --build-only
-```
-
-Validate the complete release with Google Play without committing it:
-
-```sh
-./release_android.sh --validate-only
-```
-
-## Pack files
-
-- `listing-en-GB.md` contains the exact English listing copy and character counts.
-- `play-console-answers.md` contains draft declarations and reviewer instructions.
-- `asset-notes.md` records upload order, alt text, provenance, and rights.
+In Play Console, enter the [privacy URL](https://tomasrepcik.dev/sensorbox/privacy-policy), confirm the publisher fields and declarations, and check the Play-signed build before submitting for review. These steps remain manual.
