@@ -73,10 +73,4 @@ You need JDK 17 and Android SDK 37. A Wear OS device or emulator is only needed 
 
 No Firebase project, Maps key, secrets file, account, or external-storage permission is required.
 
-## Distribution
-
-A push to `master` [publishes signed phone and Wear OS APKs and bundles](.github/workflows/release.yml) on GitHub. Fastlane sends the phone and watch bundles to internal testing as drafts and updates the shared Google Play listing.
-
-See the [submission pack](store/google_play/README.md) for signing secrets, local checks and [privacy policy](https://tomasrepcik.dev/sensorbox/privacy-policy) review.
-
-SensorBox is licensed under the [Apache License 2.0](LICENSE).
+[SensorBox privacy policy](https://tomasrepcik.dev/sensorbox/privacy-policy) · [Apache License 2.0](LICENSE)
