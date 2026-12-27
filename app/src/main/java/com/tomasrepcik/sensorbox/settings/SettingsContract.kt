@@ -23,6 +23,7 @@ sealed interface SettingsIntent {
     data class SetGpsDistance(val meters: Int) : SettingsIntent
     data class SetThemeMode(val mode: AppThemeMode) : SettingsIntent
     data class SetDynamicColors(val enabled: Boolean) : SettingsIntent
+    data object OpenPrivacyPolicy : SettingsIntent
     data object RequestBatteryOptimizationExemption : SettingsIntent
     data object ShareDiagnosticsText : SettingsIntent
     data object ShareDiagnosticsFile : SettingsIntent
@@ -37,6 +38,7 @@ sealed interface SettingsIntent {
 }
 
 sealed interface SettingsEffect {
+    data object OpenPrivacyPolicy : SettingsEffect
     data object RequestBatteryOptimizationExemption : SettingsEffect
     data class ShareDiagnosticsText(val text: String) : SettingsEffect
     data class ShareDiagnosticsFile(val contentUri: String, val displayName: String, val mimeType: String) :

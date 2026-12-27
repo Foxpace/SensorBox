@@ -38,6 +38,7 @@ import com.tomasrepcik.sensorbox.recording.setup.RecordingSetupViewModel
 import com.tomasrepcik.sensorbox.recording.sources.AvailableRecordingSources
 import com.tomasrepcik.sensorbox.recording.sources.AvailableRecordingSourcesUseCase
 import com.tomasrepcik.sensorbox.recording.sources.SensorDescriptor
+import com.tomasrepcik.sensorbox.settings.SettingsEffect
 import com.tomasrepcik.sensorbox.settings.SettingsIntent
 import com.tomasrepcik.sensorbox.settings.SettingsViewModel
 import com.tomasrepcik.sensorbox.testing.MainDispatcherRule
@@ -137,6 +138,26 @@ class FeatureViewModelTest {
         // Then
         assertEquals(AppErrorCode.STORAGE, appFailures.visibleFailure.value?.code)
         assertEquals(null, viewModel.state.value.errorCode)
+    }
+
+    @Test
+    fun `Given privacy details When opening the policy Then settings requests the web page`() = runTest {
+        // Given
+        val viewModel = SettingsViewModel(
+            preferencesRepository = FakeAppPreferencesRepository(),
+            diagnosticsStore = FakeDiagnosticsStore(),
+            ioDispatcher = mainDispatcherRule.dispatcher,
+            appFailures = failureStore(),
+            devicePreview = FakeDevicePreviewRepository(),
+            licenses = FakeOpenSourceLicenseRepository(),
+            diagnosticsShareFile = FakeDiagnosticsShareFilePreparer(),
+        )
+
+        // When
+        viewModel.accept(SettingsIntent.OpenPrivacyPolicy)
+
+        // Then
+        assertEquals(SettingsEffect.OpenPrivacyPolicy, viewModel.effects.first())
     }
 
     @Test

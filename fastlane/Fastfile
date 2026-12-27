@@ -1,6 +1,59 @@
 default_platform(:android)
 
+require "base64"
+require "json"
+
+def play_service_account
+  encoded = ENV.fetch("GOOGLE_PLAY_SERVICE_ACCOUNT_BASE64", "").strip
+  UI.user_error!("Missing GOOGLE_PLAY_SERVICE_ACCOUNT_BASE64") if encoded.empty?
+
+  key = Base64.strict_decode64(encoded.gsub(/\s+/, ""))
+  account = JSON.parse(key)
+  unless account.is_a?(Hash) && account["type"] == "service_account"
+    UI.user_error!("Expected a Google Play service account")
+  end
+  key
+rescue ArgumentError, JSON::ParserError
+  UI.user_error!("GOOGLE_PLAY_SERVICE_ACCOUNT_BASE64 must contain base64-encoded JSON")
+end
+
 platform :android do
+  lane :internal do
+    account = play_service_account
+    phone = ENV.fetch("AAB_PATH")
+    watch = ENV.fetch("WEAR_AAB_PATH")
+    [phone, watch].each do |path|
+      UI.user_error!("Missing bundle: #{path}") unless File.file?(path)
+    end
+
+    upload_to_play_store(
+      package_name: "com.tomasrepcik.sensorbox",
+      aab: phone,
+      json_key_data: account,
+      track: "internal",
+      release_status: "draft",
+      metadata_path: File.expand_path("../build/google-play/metadata", __dir__),
+      sync_image_upload: true,
+      skip_upload_apk: true,
+      skip_upload_changelogs: true
+    )
+
+    # The listing and both screenshot sets belong to the same Play app.
+    upload_to_play_store(
+      package_name: "com.tomasrepcik.sensorbox",
+      aab: watch,
+      json_key_data: account,
+      track: "wear:qa",
+      release_status: "draft",
+      skip_upload_apk: true,
+      skip_upload_metadata: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true,
+      skip_upload_changelogs: true
+    )
+  end
+
+  # Preserve the local release_android.sh interface.
   desc "Upload one signed Android bundle to a Google Play track"
   lane :upload_bundle do |options|
     required_options = %i[aab json_key package_name track]

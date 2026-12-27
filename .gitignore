@@ -6,3 +6,8 @@ build/
 /app/*.json
 /wear/*.json
 .DS_Store
+
+/.bundle/
+/vendor/bundle/
+*.jks
+*.keystore

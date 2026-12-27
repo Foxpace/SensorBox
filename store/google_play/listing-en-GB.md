@@ -1,27 +1,27 @@
-# English (United Kingdom) listing
+# SensorBox · en-GB
 
-## App name
+## App name (9/30)
 
+```text
 SensorBox
+```
 
-Character count: 9 of 30
+## Short description (73/80)
 
-## Short description
+```text
+Record motion and GPS data from your phone or Wear OS watch to CSV files.
+```
 
-Record phone and Wear OS sensor data to local CSV files
+## Full description (1211/4000)
 
-Character count: 55 of 80
+```text
+SensorBox turns your Android phone or Wear OS watch into a sensor recorder. Capture raw readings with a timestamp for each sample, explore them on a chart and open the CSV files in a spreadsheet for a closer look.
 
-## Full description
+What does the switch from walking to running look like? Record the accelerometer on your phone and watch together to compare the motion in your pocket with the swing of your wrist. Add a marker when you change pace so you know where to look afterwards.
 
-SensorBox records raw samples from supported phone and Wear OS sensors. Choose the sensors you need, add GPS or activity recognition when required, set the recording duration and sampling options, then start recording.
+Choose from the sensors on your device, including the accelerometer, gyroscope and barometer where available. You can also record GPS coordinates and activity data. Set how often to take readings, give yourself a few seconds before recording starts and choose when it stops.
 
-Phone measurements are written as CSV files to a recording archive that you choose with Android's system folder picker. Notes, recording details and timestamped annotations are saved with the measurement metadata.
+On your watch, preview a live signal before you record. If you leave your phone at home, you can record on the watch alone and sync later. Once your phone confirms the files are saved, SensorBox removes the transferred copies from your watch.
 
-Browse stored measurements in the phone app and preview recorded values on charts. The available sensors depend on the hardware in your device.
-
-The Wear OS app can record without a phone. It also provides live sensor charts and paired recording controls. You can copy completed watch measurements into the phone archive. After the phone confirms that a measurement was saved, SensorBox removes that confirmed copy from the watch.
-
-SensorBox has no account, advertising, analytics or publisher-operated cloud storage. Recordings remain under your control on your devices and in the archive you select.
-
-Character count: 1,036 of 4,000, including paragraph breaks
+On your phone, browse the folder you chose, open a recording and pinch to zoom in on a spike. Drag across the chart to see what happened just before and after it. Your notes stay with the recording. No account is required.
+```

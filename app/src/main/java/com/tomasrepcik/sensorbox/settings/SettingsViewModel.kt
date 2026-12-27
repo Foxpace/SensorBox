@@ -60,6 +60,8 @@ class SettingsViewModel @Inject constructor(
         }
         if (handleStateIntent(intent)) return
         when (intent) {
+            SettingsIntent.OpenPrivacyPolicy -> mutableEffects.trySend(SettingsEffect.OpenPrivacyPolicy)
+
             SettingsIntent.RequestBatteryOptimizationExemption ->
                 mutableEffects.trySend(SettingsEffect.RequestBatteryOptimizationExemption)
 

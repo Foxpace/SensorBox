@@ -1,0 +1,28 @@
+name: Pull request tests
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Validate the Google Play listings and graphics
+        run: python3 store/google_play/metadata.py
+
+      - uses: ./.github/actions/setup-android
+
+      - name: Run JVM tests
+        run: ./gradlew --no-daemon testDebugUnitTest

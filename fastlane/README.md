@@ -1,32 +1,3 @@
-fastlane documentation
-----
+# SensorBox Fastlane
 
-# Installation
-
-Make sure you have the latest version of the Xcode command line tools installed:
-
-```sh
-xcode-select --install
-```
-
-For _fastlane_ installation instructions, see [Installing _fastlane_](https://docs.fastlane.tools/#installing-fastlane)
-
-# Available Actions
-
-## Android
-
-### android upload_bundle
-
-```sh
-[bundle exec] fastlane android upload_bundle
-```
-
-Upload one signed Android bundle to a Google Play track
-
-----
-
-This README.md is auto-generated and will be re-generated every time [_fastlane_](https://fastlane.tools) is run.
-
-More information about _fastlane_ can be found on [fastlane.tools](https://fastlane.tools).
-
-The documentation of _fastlane_ can be found on [docs.fastlane.tools](https://docs.fastlane.tools).
+The Android phone and Wear OS apps share a [listing and artwork](../store/google_play/README.md). Each device type has its own bundle and screenshots.

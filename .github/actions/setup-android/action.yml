@@ -1,0 +1,22 @@
+name: Set up Android
+description: Install SensorBox's JDK, Gradle and Android SDK
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      with:
+        distribution: temurin
+        java-version: '25'
+
+    - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+      with:
+        packages: >-
+          platform-tools
+          platforms;android-37.0
+          build-tools;37.0.0
+
+    - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+
+    - name: Add apksigner to PATH
+      shell: bash
+      run: echo "$ANDROID_HOME/build-tools/37.0.0" >> "$GITHUB_PATH"

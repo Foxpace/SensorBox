@@ -1,0 +1,143 @@
+name: Release SensorBox
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sensorbox-release
+  # GitHub supports queued runs, but Android Studio’s bundled schema predates them.
+  # noinspection YAMLSchemaValidation
+  queue: max
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/master' && !github.event.deleted
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set the release version
+        id: release
+        shell: bash
+        run: |
+          commit_hour=$(TZ=UTC git show -s --format=%cd --date=format-local:%Y.%m.%d.%-H HEAD)
+          version="$commit_hour.$GITHUB_RUN_NUMBER"
+          if git show-ref --verify --quiet "refs/tags/v$version"; then
+            echo "Release v$version already exists."
+            exit 0
+          fi
+
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - uses: ./.github/actions/setup-android
+        if: steps.release.outputs.version
+
+      - name: Build release phone and watch APKs and bundles
+        if: steps.release.outputs.version
+        run: |
+          # Keep both codes above the old phone and watch ranges, with Wear OS higher.
+          phone_code=$((2000000 + 2 * GITHUB_RUN_NUMBER))
+          ./gradlew --no-daemon :app:assembleRelease :app:bundleRelease :wear:assembleRelease :wear:bundleRelease \
+            -Psensorbox.versionName="${{ steps.release.outputs.version }}" \
+            -Psensorbox.phoneVersionCode="$phone_code" \
+            -Psensorbox.wearVersionCode="$((phone_code + 1))"
+          python3 store/google_play/audit.py
+
+      - name: Sign and verify phone and watch APKs and bundles
+        if: steps.release.outputs.version
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          set -u
+          : "${KEYSTORE_BASE64:?Missing KEYSTORE_BASE64}" "${KEYSTORE_PASSWORD:?Missing KEYSTORE_PASSWORD}"
+          : "${KEY_ALIAS:?Missing KEY_ALIAS}" "${KEY_PASSWORD:?Missing KEY_PASSWORD}"
+
+          keystore=$(mktemp "$RUNNER_TEMP/sensorbox.XXXXXXXX")
+          trap 'rm -f "$keystore"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$keystore"
+          for module in app wear; do
+            output="SensorBox-$module-$VERSION"
+            apksigner sign --ks "$keystore" --ks-key-alias "$KEY_ALIAS" \
+              --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD \
+              --out "$output.apk" "$module/build/outputs/apk/release/$module-release-unsigned.apk"
+            apksigner verify "$output.apk"
+
+            jarsigner -keystore "$keystore" -storepass:env KEYSTORE_PASSWORD \
+              -keypass:env KEY_PASSWORD -signedjar "$output.aab" \
+              "$module/build/outputs/bundle/release/$module-release.aab" "$KEY_ALIAS"
+            jarsigner -verify -strict -keystore "$keystore" -storepass:env KEYSTORE_PASSWORD \
+              "$output.aab" "$KEY_ALIAS"
+          done
+
+      - name: Store signed phone and watch APKs and bundles
+        if: steps.release.outputs.version
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: SensorBox-${{ steps.release.outputs.version }}
+          path: |
+            SensorBox-*-${{ steps.release.outputs.version }}.apk
+            SensorBox-*-${{ steps.release.outputs.version }}.aab
+          if-no-files-found: error
+          overwrite: true
+          compression-level: 0
+
+      - name: Publish GitHub release
+        if: steps.release.outputs.version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          gh release create "v$VERSION" SensorBox-{app,wear}-"$VERSION".{apk,aab} --target "$GITHUB_SHA" \
+            --title "SensorBox $VERSION (build $GITHUB_RUN_NUMBER)" --generate-notes
+
+  deploy:
+    needs: release
+    if: github.event_name == 'push' && needs.release.outputs.version
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Download both signed Android App Bundles
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          for module in app wear; do
+            gh release download "v$VERSION" --pattern "SensorBox-$module-$VERSION.aab" \
+              --output "$RUNNER_TEMP/SensorBox-$module.aab"
+          done
+
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1
+        with:
+          ruby-version: '4.0'
+          bundler: '4.0.20'
+          bundler-cache: true
+
+      - name: Prepare and validate the store listings
+        run: python3 store/google_play/metadata.py
+
+      - name: Upload both internal drafts and the shared listing
+        env:
+          GOOGLE_PLAY_SERVICE_ACCOUNT_BASE64: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_BASE64 }}
+          AAB_PATH: ${{ runner.temp }}/SensorBox-app.aab
+          WEAR_AAB_PATH: ${{ runner.temp }}/SensorBox-wear.aab
+        run: bundle exec fastlane android internal

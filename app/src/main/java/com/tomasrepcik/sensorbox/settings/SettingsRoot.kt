@@ -11,12 +11,14 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
+import com.tomasrepcik.sensorbox.R
 import com.tomasrepcik.sensorbox.about.OpenSourceLicensesScreen
 import com.tomasrepcik.sensorbox.about.PrivacyScreen
 import com.tomasrepcik.sensorbox.diagnostics.DiagnosticsLogScreen
 import com.tomasrepcik.sensorbox.navigation.FullScreen
 import com.tomasrepcik.sensorbox.navigation.MainRoute
 import com.tomasrepcik.sensorbox.platform.copyDiagnostics
+import com.tomasrepcik.sensorbox.platform.openWebPage
 import com.tomasrepcik.sensorbox.platform.requestBatteryOptimizationExemption
 import com.tomasrepcik.sensorbox.platform.shareDiagnosticsFile
 import com.tomasrepcik.sensorbox.platform.shareDiagnosticsText
@@ -57,6 +59,11 @@ private fun ObserveSettingsEffects(viewModel: SettingsViewModel, context: Contex
     LaunchedEffect(viewModel, context) {
         viewModel.effects.collect { effect ->
             when (effect) {
+                SettingsEffect.OpenPrivacyPolicy -> {
+                    openWebPage(context, context.getString(R.string.link_privacy_policy))
+                        .onFailure(viewModel::reportFailure)
+                }
+
                 SettingsEffect.RequestBatteryOptimizationExemption -> {
                     requestBatteryOptimizationExemption(context).onFailure(viewModel::reportFailure)
                 }
@@ -98,7 +105,7 @@ private fun RenderSettingsScreen(
         MainRoute.SETTINGS -> SettingsScreen(state, onIntent, modifier, onBack)
         MainRoute.DIAGNOSTICS -> DiagnosticsLogScreen(state, onBack, modifier)
         MainRoute.LICENSES -> OpenSourceLicensesScreen(state, onIntent, onBack, modifier)
-        MainRoute.PRIVACY -> PrivacyScreen(onBack, modifier)
+        MainRoute.PRIVACY -> PrivacyScreen(onBack, { onIntent(SettingsIntent.OpenPrivacyPolicy) }, modifier)
         else -> error("Not a settings route")
     }
 }

@@ -7,21 +7,17 @@ REPOSITORY_ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/../.." && pwd)
 OUTPUT_DIR="$SCRIPT_DIR/assets"
 PHONE_OUTPUT_DIR="$OUTPUT_DIR/phone"
 WEAR_OUTPUT_DIR="$OUTPUT_DIR/wear"
-FASTLANE_DIR="$REPOSITORY_ROOT/fastlane/metadata/android/en-GB/images"
-FEATURE_SOURCE="$SCRIPT_DIR/source/feature-graphic.png"
-
 PHONE_SOURCE_DIR="$REPOSITORY_ROOT/app/src/screenshotTestDebug/reference/com/tomasrepcik/sensorbox/navigation/ReadmePhoneScreenshotPreviewsKt"
 WEAR_SOURCE_DIR="$REPOSITORY_ROOT/wear/src/screenshotTestDebug/reference/com/tomasrepcik/sensorbox/home/ReadmeWearScreenshotPreviewsKt"
 
-command -v magick >/dev/null 2>&1 || {
-    echo "ImageMagick 'magick' is required." >&2
-    exit 1
-}
+for tool in magick resvg python3; do
+    command -v "$tool" >/dev/null 2>&1 || { echo "Install $tool" >&2; exit 1; }
+done
 
 find_source() {
     directory=$1
     pattern=$2
-    source=$(find "$directory" -maxdepth 1 -type f -name "$pattern" -print -quit)
+    source=$(find "$directory" -maxdepth 1 -type f -iname "$pattern" -print -quit)
     if [ -z "$source" ]; then
         echo "Missing screenshot source: $directory/$pattern" >&2
         exit 1
@@ -39,20 +35,17 @@ prepare_phone() {
         -extent 1080x1920 \
         -alpha off \
         -strip \
-        "$destination"
+        "PNG24:$destination"
 }
 
 prepare_wear() {
     source=$1
     destination=$2
-    magick "$source" -alpha off -strip "$destination"
+    magick "$source" -alpha off -strip "PNG24:$destination"
 }
 
 mkdir -p "$PHONE_OUTPUT_DIR" "$WEAR_OUTPUT_DIR"
-mkdir -p "$FASTLANE_DIR/phoneScreenshots" "$FASTLANE_DIR/wearScreenshots"
-
-magick "$REPOSITORY_ROOT/AppImages/icon.png" -strip "$OUTPUT_DIR/app-icon-512.png"
-magick "$FEATURE_SOURCE" -alpha off -strip "$OUTPUT_DIR/feature-graphic-1024x500.png"
+python3 "$SCRIPT_DIR/artwork.py"
 
 prepare_phone \
     "$(find_source "$PHONE_SOURCE_DIR" 'readmeSourceSelection_*.png')" \
@@ -82,19 +75,19 @@ prepare_wear \
 
 "$REPOSITORY_ROOT/scripts/validate_assets.sh" "$SCRIPT_DIR"
 
-cp "$OUTPUT_DIR/app-icon-512.png" "$FASTLANE_DIR/icon.png"
-cp "$OUTPUT_DIR/feature-graphic-1024x500.png" "$FASTLANE_DIR/featureGraphic.png"
+python3 "$SCRIPT_DIR/metadata.py"
 
-phone_index=1
-for source in "$PHONE_OUTPUT_DIR"/*.png; do
-    cp "$source" "$FASTLANE_DIR/phoneScreenshots/${phone_index}_en-GB.png"
-    phone_index=$((phone_index + 1))
+# Keep existing local Supply users on the same reviewed copy and images as CI.
+staged="$REPOSITORY_ROOT/build/google-play/metadata/en-GB"
+mirror="$REPOSITORY_ROOT/fastlane/metadata/android/en-GB"
+mkdir -p "$mirror/images"
+cp "$staged"/*.txt "$mirror/"
+cp "$staged"/images/*.png "$mirror/images/"
+for device in phoneScreenshots wearScreenshots; do
+    mkdir -p "$mirror/images/$device"
+    index=1
+    for image in "$staged/images/$device"/*.png; do
+        cp "$image" "$mirror/images/$device/${index}_en-GB.png"
+        index=$((index + 1))
+    done
 done
-
-wear_index=1
-for source in "$WEAR_OUTPUT_DIR"/*.png; do
-    cp "$source" "$FASTLANE_DIR/wearScreenshots/${wear_index}_en-GB.png"
-    wear_index=$((wear_index + 1))
-done
-
-echo "Google Play assets prepared and mirrored to Fastlane metadata."
