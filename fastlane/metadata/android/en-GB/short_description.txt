@@ -1,1 +1,1 @@
-Record phone and Wear OS sensor data to CSV files.
+Record motion and GPS data from your phone or Wear OS watch to CSV files.
