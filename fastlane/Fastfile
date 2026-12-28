@@ -43,7 +43,7 @@ platform :android do
       package_name: "com.tomasrepcik.sensorbox",
       aab: watch,
       json_key_data: account,
-      track: "wear:qa",
+      track: "wear:internal",
       release_status: "draft",
       skip_upload_apk: true,
       skip_upload_metadata: true,

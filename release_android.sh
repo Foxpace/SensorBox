@@ -41,7 +41,7 @@ Usage:
     [--phone-version-code 88] \
     [--wear-version-code 1000050] \
     [--track internal] \
-    [--wear-track wear:qa] \
+    [--wear-track wear:internal] \
     [--release-status draft] \
     [--output-directory PATH] \
     [--build-only] \
@@ -172,7 +172,7 @@ esac
 
 if [[ -z "$WEAR_PLAY_TRACK" ]]; then
   case "$PLAY_TRACK" in
-    internal) WEAR_PLAY_TRACK="wear:qa" ;;
+    internal) WEAR_PLAY_TRACK="wear:internal" ;;
     beta) WEAR_PLAY_TRACK="wear:beta" ;;
     production) WEAR_PLAY_TRACK="wear:production" ;;
     *) WEAR_PLAY_TRACK="wear:$PLAY_TRACK" ;;
