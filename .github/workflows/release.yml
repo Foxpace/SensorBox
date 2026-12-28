@@ -17,6 +17,7 @@ concurrency:
 jobs:
   release:
     if: github.ref == 'refs/heads/master' && !github.event.deleted
+    environment: android-signing
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.release.outputs.version }}
@@ -108,6 +109,7 @@ jobs:
   deploy:
     needs: release
     if: github.event_name == 'push' && needs.release.outputs.version
+    environment: google-play
     permissions:
       contents: read
     runs-on: ubuntu-latest
